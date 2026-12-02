@@ -20,6 +20,10 @@ public class Counter<T> {
         map.put(key, map.getOrDefault(key, 0) + 1);
     }
 
+    public void dec(T key) {
+        map.put(key, map.getOrDefault(key, 0) - 1);
+    }
+
     public void add(T key,int count) {
         map.put(key, map.getOrDefault(key, 0) + count);
     }
