@@ -253,6 +253,10 @@ public class CharMatrix implements Iterable<CharMatrix.Cell> {
             this.y = y;
         }
 
+        public CharMatrix getCharMatrix() {
+            return CharMatrix.this;
+        }
+
         public boolean isValid() {
             return CharMatrix.this.isValid(x, y);
         }
