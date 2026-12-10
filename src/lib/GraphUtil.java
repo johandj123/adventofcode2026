@@ -1,6 +1,18 @@
 package lib;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -123,10 +135,45 @@ public class GraphUtil {
             counter++;
             current = next;
         }
-        for (T t : current) {
-            distances.put(t, counter);
-        }
         return distances;
+    }
+
+    public static <T extends Comparable<T>> int astar(T start, Function<T, Iterable<T>> neighbours, Function<T, Integer> heuristic, Predicate<T> endPredicate) {
+        Map<T, Integer> gScore = new HashMap<>();
+        gScore.put(start, 0);
+        Map<T, Integer> fScore = new HashMap<>();
+        fScore.put(start, heuristic.apply(start));
+        Comparator<T> comparator = new Comparator<T>() {
+            @Override
+            public int compare(T o1, T o2) {
+                int f1 = fScore.getOrDefault(o1, Integer.MAX_VALUE);
+                int f2 = fScore.getOrDefault(o2, Integer.MAX_VALUE);
+                int compare = Integer.compare(f1, f2);
+                if (compare != 0) {
+                    return compare;
+                }
+                return o1.compareTo(o2);
+            }
+        };
+        Set<T> openSet = new TreeSet<>(comparator);
+        openSet.add(start);
+        while (!openSet.isEmpty()) {
+            T current = openSet.iterator().next();
+            if (endPredicate.test(current)) {
+                return gScore.get(current);
+            }
+            openSet.remove(current);
+            for (T next : neighbours.apply(current)) {
+                int tentativeGScore = gScore.getOrDefault(current, Integer.MAX_VALUE - 1) + 1;
+                if (tentativeGScore < gScore.getOrDefault(next, Integer.MAX_VALUE)) {
+                    gScore.put(next, tentativeGScore);
+                    openSet.remove(next);
+                    fScore.put(next, tentativeGScore + heuristic.apply(next));
+                    openSet.add(next);
+                }
+            }
+        }
+        throw new IllegalStateException("End node not found");
     }
 
     public static <T> List<Set<T>> components(Collection<T> nodes, Function<T, Iterable<T>> neighbours) {
