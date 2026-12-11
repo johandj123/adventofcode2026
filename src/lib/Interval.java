@@ -1,5 +1,9 @@
 package lib;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public class Interval {
     private final long start;
     private final long limit;
@@ -14,6 +18,8 @@ public class Interval {
     public static Interval empty() {
         return EMPTY;
     }
+
+    public static Interval ofValue(long value) { return new Interval(value, value + 1); }
 
     public static Interval ofClosed(long start, long end) {
         return new Interval(start, end + 1);
@@ -60,6 +66,24 @@ public class Interval {
             return EMPTY;
         }
         return new Interval(Math.max(a.start, b.start), Math.min(a.limit, b.limit));
+    }
+
+    public static List<Interval> simplifyDisjunction(List<Interval> input) {
+        List<Interval> inputSorted = new ArrayList<>(input);
+        inputSorted.sort(Comparator.comparing(Interval::getStart));
+        List<Interval> result = new ArrayList<>();
+        for (int i = 0; i < inputSorted.size(); i++) {
+            Interval current = inputSorted.get(i);
+            if (current.isEmpty()) {
+                continue;
+            }
+            while (i + 1 < inputSorted.size() && inputSorted.get(i + 1).getStart() <= current.getLimit()) {
+                current = new Interval(current.getStart(), inputSorted.get(i + 1).getLimit());
+                i++;
+            }
+            result.add(current);
+        }
+        return result;
     }
 
     @Override
